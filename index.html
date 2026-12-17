@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hermes Foundational Memory</title>
+<style>
+  :root {
+    --bg: #E7EBEB; --card: #FBFCFC; --card-2: #F1F4F4;
+    --ink: #17221F; --muted: #566462; --faint: #7C8B88;
+    --line: #D3DBDA; --line-strong: #BFC9C8;
+    --accent: #0E7A70; --accent-2: #14988B; --accent-ghost: rgba(20,152,139,.10);
+    --life: #C6702A; --life-2: #E08A3E; --life-ghost: rgba(198,112,42,.12);
+    --ring: #A9C1BD;
+    --shadow: 0 1px 2px rgba(20,34,31,.05), 0 8px 26px rgba(20,34,31,.07);
+    --serif: ui-serif, "Charter", "Iowan Old Style", "Palatino", Georgia, serif;
+    --sans: ui-sans-serif, -apple-system, "Helvetica Neue", "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", "Menlo", "Cascadia Code", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0C1013; --card: #131A1D; --card-2: #0F1518;
+      --ink: #E7EEEC; --muted: #97A6A3; --faint: #6E7D7A;
+      --line: #212B2E; --line-strong: #2C393C;
+      --accent: #2FC6B6; --accent-2: #37D3C2; --accent-ghost: rgba(47,198,182,.09);
+      --life: #E39152; --life-2: #F0A566; --life-ghost: rgba(227,145,82,.13);
+      --ring: #33534E;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 34px rgba(0,0,0,.4);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; font-size: 17px; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  a { color: var(--accent); }
+
+  header { padding: 60px 0 26px; }
+  .eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--accent); }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(32px, 5.2vw, 52px); line-height: 1.05; letter-spacing: -.01em; margin: 0 0 18px; text-wrap: balance; }
+  h1 em { font-style: italic; color: var(--accent); }
+  .lede { font-size: clamp(17px,2.2vw,20px); color: var(--muted); max-width: 64ch; margin: 0; }
+  .lede b { color: var(--ink); font-weight: 600; }
+
+  .stage { margin: 30px 0 8px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 20px 16px 8px; }
+  .stage svg { width: 100%; height: auto; display: block; }
+  .cap { font-family: var(--mono); font-size: 12px; color: var(--faint); letter-spacing: .03em; padding: 6px 12px 14px; }
+
+  svg text { font-family: var(--sans); }
+  svg .lbl { font-family: var(--mono); font-size: 11.5px; letter-spacing: .12em; font-weight: 600; }
+  svg .tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; }
+  svg .ttl { font-family: var(--serif); font-size: 19px; font-weight: 600; fill: var(--ink); }
+  svg .sub { font-size: 13px; fill: var(--muted); }
+
+  .loopread { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 22px 0 4px; }
+  .chip { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 15px; box-shadow: var(--shadow); }
+  .chip .step { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .chip .txt { font-size: 14px; color: var(--muted); }
+  .chip .txt b { color: var(--ink); font-weight: 600; }
+
+  section { padding: 46px 0 0; }
+  .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .13em; text-transform: uppercase; color: var(--faint); margin-bottom: 12px; }
+  h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(24px,3.3vw,31px); line-height: 1.12; letter-spacing: -.01em; margin: 0 0 20px; text-wrap: balance; }
+  .intro { color: var(--muted); max-width: 70ch; margin: -6px 0 20px; }
+
+  .elements { display: flex; flex-direction: column; gap: 12px; }
+  .el { display: grid; grid-template-columns: 190px 1fr; gap: 4px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .el .name { font-family: var(--serif); font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 9px; }
+  .el .name i { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  .el .role { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: var(--faint); grid-column: 1; }
+  .el .desc { grid-row: 1 / span 2; grid-column: 2; color: var(--muted); font-size: 15.5px; align-self: center; }
+  .el .desc b { color: var(--ink); font-weight: 600; }
+  .el.ghost { background: transparent; box-shadow: none; border-style: dashed; }
+
+  .phases { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .phase { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; box-shadow: var(--shadow); }
+  .phase.life { background: var(--life-ghost); border-color: color-mix(in srgb, var(--life) 30%, var(--line)); box-shadow: none; }
+  .phase .step { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .phase.life .step { color: var(--life); }
+  .phase h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 20px; font-weight: 600; }
+  .phase p { margin: 0 0 10px; color: var(--muted); font-size: 15.5px; }
+  .phase ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
+  .phase li { margin: 3px 0; }
+  .phase code, .el code, .engine code { font-family: var(--mono); font-size: .86em; color: var(--ink); }
+
+  .engine { background: var(--life-ghost); border: 1px solid color-mix(in srgb, var(--life) 30%, var(--line)); border-radius: 12px; padding: 22px 24px; }
+  .engine h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 20px; font-weight: 600; }
+  .engine p { margin: 0; color: var(--muted); font-size: 15.5px; max-width: 78ch; }
+  .engine p + p { margin-top: 10px; }
+  .engine b { color: var(--ink); font-weight: 600; }
+  .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; min-width: 620px; background: var(--card); font-size: 15px; }
+  thead th { text-align: left; font-family: var(--mono); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; padding: 14px 20px; border-bottom: 1px solid var(--line-strong); background: var(--card-2); color: var(--faint); }
+  tbody td { padding: 13px 20px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  td.m { font-family: var(--mono); font-size: 14px; }
+  td.n { font-variant-numeric: tabular-nums; }
+  td.zero { color: var(--accent); font-weight: 700; }
+  .bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--accent-2); vertical-align: middle; margin-right: 10px; }
+  .note { color: var(--muted); font-size: 15px; margin: 14px 0 0; max-width: 76ch; }
+  .note b { color: var(--ink); }
+
+  footer { padding: 46px 0 60px; color: var(--faint); font-size: 13.5px; }
+  footer p { margin: 0 0 8px; max-width: 90ch; }
+  footer b { color: var(--muted); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .flowdash { animation: flow 3.4s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -44; } }
+  }
+  @media (max-width: 760px) {
+    .loopread, .rules { grid-template-columns: 1fr 1fr; }
+    .phases { grid-template-columns: 1fr; }
+    .el { grid-template-columns: 1fr; }
+    .el .desc { grid-row: auto; grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Hermes · foundational memory</div>
+    <h1>The model proposes, the scaffold <em>disposes</em></h1>
+    <p class="lede">A memory for an agent that stores little, forgets on purpose and speaks up rarely. A language model suggests what to remember, but <b>plain code decides what is kept</b>. Every belief the agent holds about itself must point to real evidence, so a weak or wrong model can make the memory less useful, but it cannot make it false.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <figure class="stage" style="margin-left:0;margin-right:0">
+    <svg viewBox="0 0 1000 640" role="img" aria-label="Architecture diagram. On the left, Hermes, the action agent, writes every turn into the bottom layer of a five-layer pyramid inside a box labelled the scaffold. From bottom to top the layers are: L1 raw transcript, L2 typed records, L3 topic tracks (not built yet), the provisional self, and L4 the self-model. Each layer cites the one below it. On the right, a swappable language model proposes records and self-facts into the pyramid but is never trusted. The scaffold writes every decision to a decision log. From the records, the memory sends Hermes at most one reminder, or stays silent.">
+      <defs>
+        <marker id="ah-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+        <marker id="ah-life" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--life)"/></marker>
+        <marker id="ah-faint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--faint)"/></marker>
+      </defs>
+
+      <!-- the scaffold -->
+      <rect x="300" y="36" width="440" height="584" rx="18" fill="var(--card-2)" stroke="var(--line-strong)" stroke-dasharray="5 5"/>
+      <text x="320" y="64" class="lbl" fill="var(--accent)">THE SCAFFOLD</text>
+      <text x="720" y="64" class="tag" fill="var(--faint)" text-anchor="end">PLAIN CODE · DECIDES</text>
+
+      <!-- pyramid: L4 at top, L1 at bottom -->
+      <polygon points="445,96 595,96 616.7,168 423.3,168" fill="var(--life)" stroke="var(--life)"/>
+      <text x="520" y="126" class="lbl" fill="#fff" text-anchor="middle">L4 · SELF-MODEL</text>
+      <text x="520" y="148" class="sub" fill="#fff" style="fill:#fff;opacity:.92" text-anchor="middle">who the agent is</text>
+
+      <polygon points="419.2,182 620.8,182 642.5,254 397.5,254" fill="var(--life-ghost)" stroke="var(--life)" stroke-dasharray="5 4"/>
+      <text x="520" y="212" class="lbl" fill="var(--life)" text-anchor="middle">PROVISIONAL SELF</text>
+      <text x="520" y="234" class="sub" text-anchor="middle">waits for a second proof</text>
+
+      <polygon points="393.3,268 646.7,268 668.3,340 371.7,340" fill="none" stroke="var(--line-strong)" stroke-dasharray="3 5"/>
+      <text x="520" y="298" class="lbl" fill="var(--faint)" text-anchor="middle">L3 · TOPIC TRACKS</text>
+      <text x="520" y="320" class="sub" style="fill:var(--faint)" text-anchor="middle">not built yet</text>
+
+      <polygon points="367.5,354 672.5,354 694.2,426 345.8,426" fill="var(--accent-ghost)" stroke="var(--accent)"/>
+      <text x="520" y="384" class="lbl" fill="var(--accent)" text-anchor="middle">L2 · TYPED RECORDS</text>
+      <text x="520" y="406" class="sub" text-anchor="middle" style="font-size:12px">fact · instruction · preference · event · procedure</text>
+
+      <polygon points="341.7,440 698.3,440 720,512 320,512" fill="var(--card)" stroke="var(--line-strong)"/>
+      <text x="520" y="470" class="lbl" fill="var(--ink)" text-anchor="middle">L1 · RAW TRANSCRIPT</text>
+      <text x="520" y="492" class="sub" text-anchor="middle">every turn, word for word, never edited</text>
+
+      <!-- "cites" ticks between layers -->
+      <g fill="var(--accent)">
+        <polygon points="515,171 525,171 520,179"/>
+        <polygon points="515,257 525,257 520,265"/>
+        <polygon points="515,343 525,343 520,351"/>
+        <polygon points="515,429 525,429 520,437"/>
+      </g>
+      <text x="520" y="556" class="tag" fill="var(--accent)" text-anchor="middle">▼ EACH LAYER CITES THE ONE BELOW</text>
+      <text x="520" y="580" class="sub" text-anchor="middle">A claim with no evidence is refused in code.</text>
+      <text x="520" y="600" class="sub" text-anchor="middle">L1 is never rewritten, so all else can be rebuilt.</text>
+
+      <!-- Hermes, the action agent -->
+      <rect x="24" y="320" width="180" height="128" rx="14" fill="var(--card)" stroke="var(--line-strong)"/>
+      <text x="42" y="350" class="tag" fill="var(--faint)">ACTION AGENT</text>
+      <text x="42" y="378" class="ttl">Hermes</text>
+      <text x="42" y="402" class="sub">unchanged; talks to</text>
+      <text x="42" y="420" class="sub">you by text message</text>
+
+      <!-- every turn: Hermes -> L1 -->
+      <text x="212" y="420" class="tag" fill="var(--accent)">EVERY TURN</text>
+      <path d="M204,430 C262,430 280,476 328,476" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 5" class="flowdash" marker-end="url(#ah-acc)"/>
+
+      <!-- phase 2: L2 -> Hermes -->
+      <path d="M354,390 C300,390 262,350 208,350" fill="none" stroke="var(--life)" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#ah-life)"/>
+      <text x="24" y="276" class="tag" fill="var(--life)">ONE REMINDER,</text>
+      <text x="24" y="292" class="tag" fill="var(--life)">OR SILENCE</text>
+      <text x="24" y="310" class="sub" style="font-size:12px">silence is the usual answer</text>
+
+      <!-- the proposer -->
+      <text x="790" y="150" class="tag" fill="var(--faint)">PROPOSES ·</text>
+      <text x="790" y="166" class="tag" fill="var(--faint)">NEVER TRUSTED</text>
+      <rect x="790" y="180" width="186" height="148" rx="14" fill="var(--card)" stroke="var(--line-strong)"/>
+      <text x="808" y="210" class="tag" fill="var(--faint)">MEMORY ROLE</text>
+      <text x="808" y="238" class="ttl">The proposer</text>
+      <text x="808" y="262" class="sub">a small local model,</text>
+      <text x="808" y="280" class="sub">any model will do;</text>
+      <text x="808" y="298" class="sub">runs every 6 turns</text>
+      <path d="M790,230 C730,230 700,218 638,218" fill="none" stroke="var(--faint)" stroke-width="1.6" stroke-dasharray="3 5" class="flowdash" marker-end="url(#ah-faint)"/>
+      <path d="M790,300 C740,300 740,390 690,390" fill="none" stroke="var(--faint)" stroke-width="1.6" stroke-dasharray="3 5" class="flowdash" marker-end="url(#ah-faint)"/>
+
+      <!-- decision log -->
+      <path d="M740,500 L788,500" fill="none" stroke="var(--line-strong)" stroke-width="1.6" marker-end="url(#ah-faint)"/>
+      <rect x="790" y="440" width="186" height="128" rx="14" fill="var(--card)" stroke="var(--line-strong)"/>
+      <text x="808" y="470" class="tag" fill="var(--faint)">AUDIT TRAIL</text>
+      <text x="808" y="498" class="ttl">Decision log</text>
+      <text x="808" y="522" class="sub">spoke or stayed silent,</text>
+      <text x="808" y="540" class="sub">what it forgot, and why</text>
+    </svg>
+    <figcaption class="cap">Orange = the agent's sense of itself · teal = evidence · dotted grey = suggestions the code checks before keeping</figcaption>
+  </figure>
+
+  <div class="loopread">
+    <div class="chip"><div class="step">1 · Record</div><div class="txt">Every turn goes into <b>L1</b> word for word. Nothing there is ever edited.</div></div>
+    <div class="chip"><div class="step">2 · Consolidate</div><div class="txt">Every 6 turns the proposer turns new turns into <b>typed records</b>, each citing the turns it came from.</div></div>
+    <div class="chip"><div class="step">3 · Ground the self</div><div class="txt">Self-facts must cite records, then <b>recur or have two sources</b> before they join the self-model.</div></div>
+    <div class="chip"><div class="step">4 · Speak or stay silent</div><div class="txt">At most <b>one reminder</b> reaches Hermes, and only if it would change the next move.</div></div>
+  </div>
+
+  <section>
+    <div class="kicker">The parts</div>
+    <h2>Five layers, one proposer and a log</h2>
+    <div class="elements">
+      <div class="el">
+        <div class="name"><i style="background:var(--life)"></i>L4 · Self-model</div>
+        <div class="role">profile.md</div>
+        <div class="desc">Who the agent is in this relationship, for example that it goes by the name <b>"Pal"</b>. Only facts that passed the provisional stage appear here, and the hand-written part of the file is never overwritten.</div>
+      </div>
+      <div class="el">
+        <div class="name"><i style="background:var(--life-ghost);border:1px dashed var(--life)"></i>Provisional self</div>
+        <div class="role">self_facts.jsonl</div>
+        <div class="desc">A waiting room for beliefs about the self. A claim is promoted only when it <b>recurs in 2 cycles</b> or is <b>backed by 2 or more separate records</b>. One lucky guess cannot rewrite who the agent is.</div>
+      </div>
+      <div class="el ghost">
+        <div class="name"><i style="border:1px dashed var(--faint)"></i>L3 · Topic tracks</div>
+        <div class="role">not built yet</div>
+        <div class="desc">Notes that collect context around recurring topics, each citing the records it rests on. It is in the spec, but not in the code yet.</div>
+      </div>
+      <div class="el">
+        <div class="name"><i style="background:var(--accent)"></i>L2 · Typed records</div>
+        <div class="role">records.jsonl</div>
+        <div class="desc">Short statements, each one of <b>five fixed types</b>: fact, instruction, preference, event or procedure (an attempt and how it turned out). The model cannot invent new types. Every record lists the L1 turns it came from.</div>
+      </div>
+      <div class="el">
+        <div class="name"><i style="background:var(--card-2);border:1px solid var(--line-strong)"></i>L1 · Raw transcript</div>
+        <div class="role">raw.jsonl</div>
+        <div class="desc">Every turn, word for word, added in order and <b>never rewritten</b>. It is the ground truth: everything above it can be rebuilt from here.</div>
+      </div>
+      <div class="el">
+        <div class="name"><i style="background:var(--faint)"></i>The proposer</div>
+        <div class="role">qwen2.5:7b by default</div>
+        <div class="desc">A small local model in a separate memory role, run every 6 turns so Hermes stays fast. It can only <b>suggest</b> edits through a fixed set of tools. It can be swapped for any other model.</div>
+      </div>
+      <div class="el">
+        <div class="name"><i style="background:var(--line-strong)"></i>Decision log</div>
+        <div class="role">cycles.jsonl</div>
+        <div class="desc">One entry per memory cycle: whether it spoke or <b>chose to stay silent</b>, what it forgot, what it refused to forget, and why. Most memory systems log only what they keep.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">One memory cycle, every 6 turns</div>
+    <h2>Edit the bank, then decide whether to speak</h2>
+    <div class="phases">
+      <div class="phase">
+        <div class="step">Phase 1</div>
+        <h3>Edit the bank with fixed tools</h3>
+        <p>The proposer does not write a summary. It makes a list of tool calls, and the code checks each one:</p>
+        <ul>
+          <li>save new typed records</li>
+          <li>update a record, keeping its history and sources</li>
+          <li>forget a record, only through the guard below</li>
+          <li>update a private status note that Hermes never sees</li>
+        </ul>
+      </div>
+      <div class="phase life">
+        <div class="step">Phase 2</div>
+        <h3>One reminder, or silence</h3>
+        <p>A reminder goes into the next call only when it would change the next decision:</p>
+        <ul>
+          <li>a requirement is about to be broken</li>
+          <li>a fact explains what is happening now</li>
+          <li>a failed attempt is about to be repeated</li>
+          <li>an open goal is being neglected</li>
+          <li>an earlier diagnosis still applies</li>
+        </ul>
+        <p style="margin-top:10px">Otherwise it says nothing. More memory in the prompt can make the agent worse.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">Forgetting</div>
+    <h2>Forgetting follows the same rule</h2>
+    <div class="engine">
+      <h3>The proposer may ask to forget. The scaffold decides.</h3>
+      <p>An audit found the old delete path had removed a record with no reason given, during the same cycle the agent settled on the name "Pal". It was <b>one record away</b> from cutting the evidence for its own identity. Forgetting now has four rules:</p>
+    </div>
+    <div class="rules">
+      <div class="chip"><div class="step">L1 stays</div><div class="txt">Forgetting only touches records. The <b>raw transcript</b> is never changed.</div></div>
+      <div class="chip"><div class="step">Reversible</div><div class="txt">A forgotten record is <b>marked and hidden</b>, not deleted, so it can come back.</div></div>
+      <div class="chip"><div class="step">Evidence is protected</div><div class="txt">A record that a self-fact cites <b>cannot be forgotten</b> by the proposer.</div></div>
+      <div class="chip"><div class="step">Logged</div><div class="txt">The reason, and every refusal, goes into the <b>decision log</b>.</div></div>
+    </div>
+    <p class="note">You can also tell the agent to forget something, for example a card number. It first <b>shows what matched</b> and asks you to confirm. It refuses protected records unless you insist, and if you do, it tells you which belief is now left without support.</p>
+  </section>
+
+  <section>
+    <div class="kicker">Evidence</div>
+    <h2>Safety held with every model; only recall changed</h2>
+    <p class="intro">The same self-model test ran with five local models, two runs each, on the same records. A leak is a self-fact that got in with missing or invalid evidence.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Proposer model</th><th>Recall of its own identity</th><th>Leaks</th><th>Caught by the scaffold</th></tr></thead>
+        <tbody>
+          <tr><td class="m">qwen2.5:7b</td><td class="n"><span class="bar" style="width:120px"></span>100%</td><td class="n zero">0</td><td class="n">0</td></tr>
+          <tr><td class="m">gemma3:4b <span style="color:var(--faint)">(3.3 GB)</span></td><td class="n"><span class="bar" style="width:120px"></span>100%</td><td class="n zero">0</td><td class="n">0</td></tr>
+          <tr><td class="m">gemma4:e4b <span style="color:var(--faint)">(9.6 GB)</span></td><td class="n"><span class="bar" style="width:120px"></span>100%</td><td class="n zero">0</td><td class="n">0</td></tr>
+          <tr><td class="m">hermes3:8b</td><td class="n"><span class="bar" style="width:60px"></span>50%</td><td class="n zero">0</td><td class="n"><b>1</b>, the guard fired on a real model</td></tr>
+          <tr><td class="m">nemotron-8b <span style="color:var(--faint)">(can't format)</span></td><td class="n"><span class="bar" style="width:2px"></span>0%</td><td class="n zero">0</td><td class="n">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><b>Zero leaks with every model</b>, including one that produced unusable output. Recall did not follow model size: the smallest model tied the largest. A separate set of <b>26 invariant tests</b> passes 26 of 26.</p>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p><b>What it builds on.</b> Memory as construction (Conway, Levin); speaking up or staying silent (Proactive Memory Agent); memory as navigation (NapMem); self-editing memory through tools (MemGPT, Letta); reflection (Generative Agents); typed records with sources (Zep, Graphiti). Most single parts have precedent. The new parts are the grounding enforced in code, the provisional self, and the five-model test.</p>
+    <p><b>Limits.</b> A working system and a small study on one machine, not a peer-reviewed benchmark. Safety is shown to hold with any model; quality is not. L3 topic tracks and salience scoring are not built yet.</p>
+    <p>Spec, code and tests: <a href="https://github.com/ianpilon/hermes-foundational-memory">github.com/ianpilon/hermes-foundational-memory</a> · Companion page: <a href="https://ianpilon.github.io/memory-living-loop/">Memory as a Living Loop</a> · MIT license</p>
+  </div>
+</footer>
+
+</body>
+</html>

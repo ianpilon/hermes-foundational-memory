@@ -1,5 +1,7 @@
 # Hermes Foundational Memory
 
+> **Part of my memory work:** [Start here](https://ianpilon.github.io/memory/) · [1 · Idea](https://memory-as-construction-site.vercel.app) · [2 · Blueprint](https://ianpilon.github.io/agent-memory-architecture/) · **3 · Build** (this repo) · [Picture](https://ianpilon.github.io/agent-memory-architecture/living-loop.html) · [Playground](https://ianpilon.github.io/memory-field-notes/)
+
 **Visual explainer:** https://ianpilon.github.io/hermes-foundational-memory/
 
 [![Hermes foundational memory, the architecture page](screenshot.png)](https://ianpilon.github.io/hermes-foundational-memory/)
